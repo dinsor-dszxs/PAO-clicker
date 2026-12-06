@@ -5,6 +5,22 @@ import { useState, useEffect } from "react";
 
 export default function Home() {
   const [count, setCount] = useState(0);
+  const levels = [
+  { name: "Puppy", min: 0 },
+  { name: "Dog Lover", min: 50 },
+  { name: "Dog Master", min: 200 },
+  { name: "PAO Legend", min: 500 },
+];
+
+const currentLevel =
+  [...levels].reverse().find((level) => count >= level.min)!;
+
+const nextLevel = levels.find((level) => count < level.min);
+
+const progress = nextLevel
+  ? ((count - currentLevel.min) /
+      (nextLevel.min - currentLevel.min)) * 100
+  : 100;
   const [loaded, setLoaded] = useState(false);
   const [audioContext, setAudioContext] =
     useState<AudioContext | null>(null);
@@ -94,6 +110,28 @@ export default function Home() {
           <span className="click-text">CLICK ME!</span>
         </button>
 
+        <div className="level-box">
+  <h3>🏆 {currentLevel.name}</h3>
+
+  <p>
+    {nextLevel
+      ? `อีก ${nextLevel.min - count} คะแนน จะเลื่อน Level!`
+      : "คุณคือ PAO Legend แล้ว!"}
+  </p>
+
+  <div className="level-progress">
+    <div
+      className="level-progress-fill"
+      style={{ width: `${progress}%` }}
+    />
+  </div>
+
+  <small>
+    {nextLevel
+      ? `${count} / ${nextLevel.min} คะแนน`
+      : "MAX LEVEL"}
+  </small>
+</div>
         <div className="counter">
           <span>🐶</span>
           <span>น้องเห่าไปแล้ว</span>
