@@ -1,12 +1,34 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function Home() {
   const [count, setCount] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   const [audioContext, setAudioContext] =
     useState<AudioContext | null>(null);
+
+  // โหลดคะแนนที่เคยบันทึกไว้
+  useEffect(() => {
+    const savedCount = localStorage.getItem("pao-clicker-count");
+
+    if (savedCount !== null) {
+      const parsed = Number(savedCount);
+      if (Number.isSafeInteger(parsed) && parsed >= 0) {
+        setCount(parsed);
+      }
+    }
+
+    setLoaded(true);
+  }, []);
+
+  // บันทึกคะแนนทุกครั้งที่คะแนนเปลี่ยน
+  useEffect(() => {
+    if (loaded) {
+      localStorage.setItem("pao-clicker-count", String(count));
+    }
+  }, [count, loaded]);
 
   function bark() {
     const AudioContextClass =
@@ -21,7 +43,6 @@ export default function Home() {
       void ctx.resume();
     }
 
-    // สร้างเสียงเห่าแบบสังเคราะห์
     const now = ctx.currentTime;
     const oscillator = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -66,10 +87,10 @@ export default function Home() {
           aria-label="คลิกเพื่อให้สุนัขเห่า"
         >
           <img
-  className="dog"
-  src="/dog.WEBP"
-  alt="PAO"
-/>
+            className="dog"
+            src="/dog.WEBP"
+            alt="PAO"
+          />
           <span className="click-text">CLICK ME!</span>
         </button>
 
