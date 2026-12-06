@@ -1,0 +1,87 @@
+
+"use client";
+
+import { useState } from "react";
+
+export default function Home() {
+  const [count, setCount] = useState(0);
+  const [audioContext, setAudioContext] =
+    useState<AudioContext | null>(null);
+
+  function bark() {
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as any).webkitAudioContext;
+
+    const ctx = audioContext || new AudioContextClass();
+
+    if (!audioContext) setAudioContext(ctx);
+
+    if (ctx.state === "suspended") {
+      void ctx.resume();
+    }
+
+    // สร้างเสียงเห่าแบบสังเคราะห์
+    const now = ctx.currentTime;
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    oscillator.type = "sawtooth";
+    oscillator.frequency.setValueAtTime(430, now);
+    oscillator.frequency.exponentialRampToValueAtTime(
+      120,
+      now + 0.18
+    );
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.25, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+
+    oscillator.start(now);
+    oscillator.stop(now + 0.21);
+
+    setCount((previous) => previous + 1);
+  }
+
+  return (
+    <main className="page">
+      <header className="header">
+        <h1>PAO clicker 🐾</h1>
+        <span>Just for fun</span>
+      </header>
+
+      <section className="content">
+        <p className="eyebrow">WELCOME TO</p>
+        <h2>Doggy World!</h2>
+        <p className="description">
+          คลิกที่น้องหมา แล้วฟังเสียงเห่ากัน!
+        </p>
+
+        <button
+          className="dog-button"
+          onClick={bark}
+          aria-label="คลิกเพื่อให้สุนัขเห่า"
+        >
+          <img
+  className="dog"
+  src="/dog.WEBP"
+  alt="PAO"
+/>
+          <span className="click-text">CLICK ME!</span>
+        </button>
+
+        <div className="counter">
+          <span>🐶</span>
+          <span>น้องเห่าไปแล้ว</span>
+          <strong>{count}</strong>
+          <span>ครั้ง</span>
+        </div>
+      </section>
+
+      <footer>Made with ❤️ for dog lovers</footer>
+    </main>
+  );
+}
